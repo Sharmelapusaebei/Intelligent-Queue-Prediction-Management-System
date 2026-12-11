@@ -1,26 +1,26 @@
 # ⏱️ Intelligent Queue Prediction & Management System
 
-An end-to-end machine learning and operational analytics solution designed to monitor, predict, and optimize customer wait times across campus dining hubs (Cafeterias 26, 27, 28, and the 5th Floor Bridge Cafeteria). Built for the **INT395: Supervised Learning** course project.
+An end-to-end machine learning and operational analytics solution designed to monitor, predict, and optimize customer wait times across service and dining locations (`CSE block Cafeteria`, `Package delivery in Mall`, `Bank`, and `Food Court`). Built for the **INT395: Supervised Learning** course project.
 
 ---
 
 ## 🎯 1. Problem Definition
 
 ### 1.1 Real-World Problem
-University campus dining hubs experience severe localized congestion during peak student break hours, leading to unpredictable wait times, overcrowding, and lost academic productivity. Additionally, operational spikes—such as the 2:00 PM faculty and staff lunch surge—create sudden bottlenecks that disrupt food preparation and billing throughput across campus cafeterias.
+High-traffic locations experience severe localized congestion during peak hours, leading to unpredictable wait times, overcrowding, and lost time. Additionally, operational spikes—such as the 2:00 PM midday surge—create sudden bottlenecks that disrupt service and throughput across queues.
 
 ### 1.2 Target Users & Stakeholders
-* **Students & Campus Visitors:** Seeking real-time visibility into line lengths and expected delays to plan their meals efficiently.
-* **Canteen Administrators & Staff:** Requiring predictive data and automated alerts to allocate extra billing staff or open secondary counters.
+* **Customers & Visitors:** Seeking real-time visibility into line lengths and expected delays to plan their visits efficiently.
+* **Administrators & Staff:** Requiring predictive data and automated alerts to allocate extra staff or open secondary counters.
 
 ### 1.3 Machine Learning Objective
 The primary objective is to develop and deploy an end-to-end regression model to predict exact customer wait times in minutes. By incorporating real-time inputs, time-of-day dynamics, and operational bottleneck factors, the system aims to provide robust, data-driven forecasting.
 
 ### 1.4 Input Variables
-* **Location:** Selected dining hub (Cafeteria 26, Cafeteria 27, Cafeteria 28, or 5th Floor Bridge Cafeteria).
+* **Location:** Selected location (`CSE block Cafeteria`, `Package delivery in Mall`, `Bank`, or `Food Court`).
 * **Queue Headcount:** Active number of people standing in line (0–60 scale).
 * **Temporal Features:** Hour of day (9 AM – 5 PM / 24-hr format) and Day of week (Monday–Friday).
-* **Special Event Indicator:** Boolean flag for campus events, fest days, or examination weeks.
+* **Special Event Indicator:** Boolean flag for special events, peak days, or high-traffic periods.
 
 ### 1.5 Expected Output
 * **Predicted Wait Time:** Estimated queue duration in minutes.
@@ -35,35 +35,35 @@ High statistical precision measured via Root Mean Squared Error ($\text{RMSE} \l
 ## 📁 2. Dataset & Data Acquisition
 
 ### 2.1 Data Sources
-The project utilizes historical and synthetic telemetry logged across university canteen operations. The dataset is structured to accurately mirror real-world student class schedules, break intervals, and meal counter throughput.
+The project utilizes historical and synthetic telemetry logged across queue operations (`CSE block Cafeteria`, `Package delivery in Mall`, `Bank`, and `Food Court`). The dataset is structured to accurately mirror real-world schedules, peak intervals, and counter throughput.
 
 ### 2.2 Dataset Characteristics
-The dataset is composed of multi-dimensional tabular time-series data, capturing typical weekday dining hours from 9:00 AM to 5:00 PM across various operational parameters.
+The dataset is composed of multi-dimensional tabular time-series data, capturing typical weekday operating hours from 9:00 AM to 5:00 PM across various operational parameters.
 
 ### 2.3 Key Attributes & Features
 * `timestamp`: Date and time marker of observation.
-* `location`: Identifier for the specific canteen hub.
+* `location`: Identifier for the specific location (`CSE block Cafeteria`, `Package delivery in Mall`, `Bank`, or `Food Court`).
 * `queue_length`: Count of individuals currently in line.
 * `hour_of_day`: Numerical index representing operational hours.
 * `day_of_week`: Categorical indicator for the day.
 * `wait_time_minutes`: Target continuous variable representing measured service duration.
 
 ### 2.4 Data Limitations & Constraints
-Pre-cooked buffet counter throughput scales smoothly (~1 min/person) for small groups but slows non-linearly under heavy surges. This limitation is actively managed by imposing physical boundary constraints and bottleneck scaling multipliers.
+Counter throughput scales smoothly (~1 min/person) for small groups but slows non-linearly under heavy surges. This limitation is actively managed by imposing physical boundary constraints and bottleneck scaling multipliers.
 
 ---
 
 ## 🔍 3. Exploratory Data Analysis (EDA)
 
 ### 3.1 Data Distributions & Patterns
-Exploratory data analysis reveals distinct traffic distributions across the operational day. High customer volume is consistently observed during standard student lunch rushes between 11:30 AM and 2:30 PM. Furthermore, a secondary sharp surge—representing the faculty and staff lunch wave—appears tightly centered around 2:00 PM (13:45 – 14:15). Conversely, steady, low-density traffic is recorded during morning (9:00–11:00 AM) and late afternoon (3:30–5:00 PM) hours.
+Exploratory data analysis reveals distinct traffic distributions across the operational day. High customer volume is consistently observed during standard midday rushes between 11:30 AM and 2:30 PM. Furthermore, a secondary sharp surge—representing the midday peak wave—appears tightly centered around 2:00 PM (13:45 – 14:15). Conversely, steady, low-density traffic is recorded during morning (9:00–11:00 AM) and late afternoon (3:30–5:00 PM) hours.
 
 ### 3.2 Key Correlations & Insights
-Analysis indicates a direct positive correlation between active headcount in line and total wait time. However, this relationship is modulated by non-linear delay multipliers during billing bottlenecks and tray replenishment periods.
+Analysis indicates a direct positive correlation between active headcount in line and total wait time. However, this relationship is modulated by non-linear delay multipliers during service bottlenecks and peak periods.
 
 ### 3.3 Visual Analytics Strategy
 * **Live Dynamic Congestion Curve:** Line chart plotting real-time estimated wait times across operating hours based on current inputs.
-* **Static Historical Heatmap:** Heatmap matrix displaying overall weekly campus traffic trends across days and hours.
+* **Static Historical Heatmap:** Heatmap matrix displaying overall weekly traffic trends across days and hours.
 
 ---
 
@@ -75,7 +75,7 @@ The telemetry logs were systematically filtered to remove anomalous negative cou
 ### 4.2 Feature Creation & Engineering
 * `is_lunch_rush`: Boolean indicator active between 11:30 AM and 2:30 PM, applying a 1.35x slowdown multiplier.
 * `is_staff_break_wave`: Boolean indicator active between 1:45 PM and 2:15 PM, applying a 1.55x slowdown multiplier.
-* `special_event`: Multiplier flag applying a 1.15x surge factor during campus events or exam periods.
+* `special_event`: Multiplier flag applying a 1.15x surge factor during special events or peak periods.
 
 ### 4.3 Feature Scaling & Encoding
 Categorical variables (`location`, `day_of_week`) were transformed using One-Hot Encoding, while numerical features (`queue_length`, `hour_of_day`) were standardized using robust scaling techniques.
@@ -91,7 +91,7 @@ A standard Linear Regression model was implemented first to establish a basic li
 To capture complex, non-linear relationships, non-parametric models including Random Forest Regressor and an optimized **XGBoost Regressor** were constructed and trained.
 
 ### 5.3 Algorithm Selection Justification
-XGBoost was chosen as the primary engine because of its superior capability in handling non-linear tabular interactions (such as the combined effect of high queue length and the 2:00 PM staff wave) with minimal risk of overfitting, combined with exceptional inference speed suitable for real-time applications.
+XGBoost was chosen as the primary engine because of its superior capability in handling non-linear tabular interactions (such as the combined effect of high queue length and the 2:00 PM peak wave) with minimal risk of overfitting, combined with exceptional inference speed suitable for real-time applications.
 
 ---
 
@@ -129,19 +129,19 @@ The system leverages gradient tree boosting architecture, sequentially combining
 ### 8.1 Feature Importance Breakdown
 * **Current Queue Length (>20 Bottleneck Cap):** ~38% relative predictive weight.
 * **Rush Hour Service Slowdown:** ~26% relative predictive weight.
-* **Faculty Break Wave (~2:00 PM Surge):** ~18% relative predictive weight.
+* **Peak Break Wave (~2:00 PM Surge):** ~18% relative predictive weight.
 * **Hour of Day:** ~12% relative predictive weight.
 * **Special Event Flag:** ~6% relative predictive weight.
 
 ### 8.2 Interpretability Summary
-Feature importance analysis confirms that line headcount and temporal rush windows drive over 80% of prediction decisions, validating that the machine learning engine adheres strictly to real-world queuing theory and physical campus dynamics.
+Feature importance analysis confirms that line headcount and temporal rush windows drive over 80% of prediction decisions, validating that the machine learning engine adheres strictly to real-world queuing theory and physical dynamics.
 
 ---
 
 ## 🛠️ 9. End-to-End ML Pipeline & Technical Integration
 
 ### 9.1 Reproducible Architecture
-The application is structured as a modular codebase that seamlessly links data preprocessing, feature transformations, trained model objects, and user interface elements. 
+The application is structured as a modular codebase that seamlessly links data preprocessing, feature transformations, trained model objects, and user interface elements.
 
 ### 9.2 Technology Stack
 * Python
@@ -156,7 +156,7 @@ The application is structured as a modular codebase that seamlessly links data p
 ## 🚀 10. Deployment & Working Prototype
 
 ### 10.1 Web Dashboard Architecture
-The complete system is deployed as an interactive Streamlit web application (`app.py`), featuring dynamic sidebar sliders for live parameter testing across specific campus eateries (Cafeterias 26, 27, 28, and the 5th Floor Bridge Cafeteria).
+The complete system is deployed as an interactive Streamlit web application (`app.py`), featuring dynamic sidebar sliders for live parameter testing across `CSE block Cafeteria`, `Package delivery in Mall`, `Bank`, and `Food Court`.
 
 ### 10.2 Dashboard Layout & Tabs
 * **🚀 Live Simulator:** Real-time wait time calculation with dynamic status badges.
@@ -167,11 +167,3 @@ The complete system is deployed as an interactive Streamlit web application (`ap
 ### 10.3 User Experience & UI Layout
 The interface incorporates custom CSS metric cards for key operational outputs and clean, justified block paragraphs (`.justified-block`) for documentation to maintain visual symmetry and neatness.
 
----
-
-## 📦 11. Installation & Running Instructions
-
-1. **Clone the repository:**
-   ```bash
-   git clone [https://github.com/Sharmelapusaubei/Intelligent-Queue-Prediction-Management-System.git](https://github.com/Sharmelapusaubei/Intelligent-Queue-Prediction-Management-System.git)
-   cd Intelligent-Queue-Prediction-Management-System
