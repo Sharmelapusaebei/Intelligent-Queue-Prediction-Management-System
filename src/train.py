@@ -9,17 +9,18 @@ from xgboost import XGBRegressor
 from preprocessing import QueueFeatureEngineer, get_preprocessing_pipeline
 
 LOCATIONS = [
-    "Cafeteria 26",
-    "Cafeteria 27",
-    "Cafeteria 28",
-    "5th Floor Bridge Cafeteria (Blocks 36–37)",
+    "CSE block Cafeteria",
+    "Package delivery in Mall",
+    "Bank",
+    "Food Court",
 ]
 
 
-def generate_synthetic_campus_data(n_samples=2500):
+def generate_synthetic_queue_data(n_samples=2500):
     """
-    Generates synthetic training data reflecting campus eatery dynamics:
-    Operating hours (9-17), student lunch rush (11:30-14:30), and 2 PM staff break.
+    Generates synthetic training data reflecting queue operations across
+    CSE block Cafeteria, Package delivery in Mall, Bank, and Food Court:
+    Operating hours (9-17), peak window (11:30-14:30), and 2 PM surge.
     """
     np.random.seed(42)
 
@@ -37,25 +38,25 @@ def generate_synthetic_campus_data(n_samples=2500):
         "special_event": special_events,
     })
 
-    base_wait = df["current_queue_length"] * 1.8
+    base_wait = 1.5 + df["current_queue_length"] * 1.0
 
     lunch_rush = df["hour_of_day"].between(11.5, 14.5)
     staff_break = df["hour_of_day"].between(13.75, 14.25)
 
     multiplier = np.ones(n_samples)
-    multiplier[lunch_rush] *= 1.6
-    multiplier[staff_break] *= 1.8
-    multiplier[df["special_event"] == 1] *= 1.25
+    multiplier[lunch_rush] *= 1.35
+    multiplier[staff_break] *= 1.55
+    multiplier[df["special_event"] == 1] *= 1.15
 
-    df["wait_time_minutes"] = base_wait * multiplier + np.random.normal(0, 2.0, n_samples)
+    df["wait_time_minutes"] = base_wait * multiplier + np.random.normal(0, 0.75, n_samples)
     df["wait_time_minutes"] = df["wait_time_minutes"].clip(lower=1.0, upper=40.0)
 
     return df
 
 
 def train_and_save_model():
-    print("Generating synthetic campus queue training data...")
-    df = generate_synthetic_campus_data()
+    print("Generating synthetic queue training data...")
+    df = generate_synthetic_queue_data()
 
     X = df.drop(columns=["wait_time_minutes"])
     y = df["wait_time_minutes"]
@@ -66,7 +67,16 @@ def train_and_save_model():
     pipeline = Pipeline(steps=[
         ("feature_engineer", QueueFeatureEngineer(hour_col="hour_of_day")),
         ("preprocessor", get_preprocessing_pipeline()),
-        ("model", XGBRegressor(n_estimators=100, learning_rate=0.1, max_depth=5, random_state=42)),
+        (
+            "model",
+            XGBRegressor(
+                n_estimators=100,
+                learning_rate=0.05,
+                max_depth=6,
+                subsample=0.8,
+                random_state=42,
+            ),
+        ),
     ])
 
     print("Training XGBoost Regressor...")
