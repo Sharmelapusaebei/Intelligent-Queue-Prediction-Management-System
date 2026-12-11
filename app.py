@@ -76,25 +76,25 @@ st.markdown('<p class="main-header">⏱️ Intelligent Queue Prediction & Manage
 st.markdown(
     '<p class="justified-block">'
     '<b>System Overview:</b> An end-to-end machine learning and operational analytics dashboard designed to monitor, predict, and optimize customer wait times '
-    'across campus dining hubs (Cafeterias 26, 27, 28, and the 5th Floor Bridge Cafeteria).'
+    'across CSE block Cafeteria, Package delivery in Mall, Bank, Food Court.'
     '</p>',
     unsafe_allow_html=True,
 )
 
 st.sidebar.header("🎛️ Live Simulation Controls")
-service_location = st.sidebar.selectbox("Select Campus Eatery / Hub", LOCATIONS)
+service_location = st.sidebar.selectbox("Select Location", LOCATIONS)
 current_queue = st.sidebar.slider("Current People in Queue", min_value=0, max_value=60, value=13)
 hour_of_day = st.sidebar.slider("Hour of Day (24hr format)", min_value=9, max_value=17, value=13)
 day_of_week = st.sidebar.selectbox("Day of Week", ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"])
-special_event = st.sidebar.checkbox("Special Campus Event / Exam Week", value=False)
+special_event = st.sidebar.checkbox("Special Event / Peak Period", value=False)
 
 is_lunch_rush = 11.5 <= hour_of_day <= 14.5
 is_staff_break_wave = 13.75 <= hour_of_day <= 14.25
 
 if is_staff_break_wave:
-    rush_status_msg = "👔 Faculty & Staff Lunch Wave (~2:00 PM Surge - Service Slowdown)"
+    rush_status_msg = "⚡ Peak Midday Surge (~2:00 PM - Service Slowdown)"
 elif is_lunch_rush:
-    rush_status_msg = "🔥 Peak Student Lunch Rush (11:30 AM - 2:30 PM - High Congestion)"
+    rush_status_msg = "🔥 Peak Traffic Window (11:30 AM - 2:30 PM - High Congestion)"
 else:
     rush_status_msg = "☕ Standard Operating Hours (Smooth Service)"
 
@@ -181,7 +181,7 @@ with tab2:
         x=hours,
         y=days,
         labels=dict(x="Hour of Day", y="Day of Week", color="Avg Wait (min)"),
-        title="📊 Static Historical Baseline Heatmap (Overall Weekly Campus Trends)",
+        title="📊 Static Historical Baseline Heatmap (Overall Weekly Trends)",
         color_continuous_scale="Viridis",
     )
     st.plotly_chart(fig_static, use_container_width=True)
@@ -212,8 +212,8 @@ with tab4:
     st.markdown('<p class="section-title">Automated Staff Allocation & Admin Recommendations</p>', unsafe_allow_html=True)
     if is_staff_break_wave:
         st.markdown(
-            f'<p class="justified-block" style="color: #ffcc00;">👔 <b>2:00 PM Faculty Lunch Wave Alert:</b> Heavy congestion at '
-            f'<b>{service_location}</b> ({current_queue} in line). Recommended action: <b>Deploy extra billing staff</b> and stage backup trays.</p>',
+            f'<p class="justified-block" style="color: #ffcc00;">⚡ <b>2:00 PM Peak Surge Alert:</b> Heavy congestion at '
+            f'<b>{service_location}</b> ({current_queue} in line). Recommended action: <b>Deploy extra staff and open secondary counters</b>.</p>',
             unsafe_allow_html=True,
         )
     elif current_queue > 20:
@@ -232,7 +232,7 @@ with tab4:
     st.markdown("### Export Operational Report")
     if st.button("📥 Download Daily Queue Logs (CSV)"):
         csv_data = (
-            f"timestamp,location,queue_length,staff_break_wave,wait_time\n"
+            f"timestamp,location,queue_length,peak_surge_wave,wait_time\n"
             f"2026-10-15 13:00,{service_location},{current_queue},{is_staff_break_wave},{predicted_wait_time}\n"
         )
-        st.download_button(label="Click to Save CSV", data=csv_data, file_name="campus_queue_logs.csv", mime="text/csv")
+        st.download_button(label="Click to Save CSV", data=csv_data, file_name="queue_logs.csv", mime="text/csv")
